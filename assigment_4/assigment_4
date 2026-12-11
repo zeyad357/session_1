@@ -1,0 +1,103 @@
+
+orders = [
+    {
+        "id": 101,
+        "customer": "Ahmed",
+        "city": "Alexandria",
+        "items": [
+            {"name": "Keyboard", "quantity": 1, "price": 700},
+            {"name": "Mouse", "quantity": 2, "price": 250}
+        ]
+    },
+    {
+        "id": 102,
+        "customer": "Sara",
+        "city": "Cairo",
+        "items": [
+            {"name": "Headphones", "quantity": 1, "price": 900}
+        ]
+    },
+    {
+        "id": 103,
+        "customer": "Ahmed",
+        "city": "Alexandria",
+        "items": [
+            {"name": "USB Cable", "quantity": 3, "price": 100}
+        ]
+    },
+    {
+        "id": 104,
+        "customer": "Omar",
+        "city": "Giza",
+        "items": [
+            {"name": "Mouse", "quantity": 1, "price": 250},
+            {"name": "Monitor", "quantity": 1, "price": 3500}
+        ]
+    },
+    {
+        "id": 105,
+        "customer": "Mona",
+        "city": "Cairo",
+        "items": [
+            {"name": "Keyboard", "quantity": 1, "price": 700},
+            {"name": "USB Cable", "quantity": 2, "price": 100}
+        ]
+    }
+]
+
+container = []
+Unique_Customers = set()
+Unique_Cities = set()
+Unique_Products = set()
+Order_Totals = {}
+customer_spending = {}
+expensive_order = []
+cairo_orders = []
+high_spending = {}
+
+for o in orders:
+    container.append((
+        o["customer"],
+        o["city"],
+        o["id"]
+    ))
+
+    if o["city"] == "Cairo":
+        cairo_orders.append(o["id"])
+
+    Unique_Customers.add(o["customer"])
+    Unique_Cities.add(o["city"])
+
+    total = 0
+
+    for item in o["items"]:
+        Unique_Products.add(item["name"])
+        total += item["price"] * item["quantity"]
+
+    Order_Totals[o["id"]] = total
+
+    customer_spending[o["customer"]] = (
+        customer_spending.get(o["customer"], 0) + total
+    )
+
+    if total >= 1000:
+        expensive_order.append(o["id"])
+
+for customer, spending in customer_spending.items():
+    if spending >= 1000:
+        high_spending[customer] = spending
+
+Sorted_Customers = sorted(customer_spending.items(),key=lambda x: x[1],reverse=True)
+print(Unique_Customers)
+print(Unique_Cities)
+print(Unique_Products)
+print(container)
+print(Order_Totals)
+print(customer_spending)
+print(expensive_order)
+print(cairo_orders)
+print(high_spending)
+
+print("\n========== CUSTOMER RANKING ==========")
+for rank, (customer, spending) in enumerate(Sorted_Customers, start=1):
+    print(rank, customer, spending, "EGP")
