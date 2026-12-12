@@ -1,0 +1,81 @@
+def clean_name(name):
+    name=" ".join(name.split())
+    return name
+
+def clean_phone(phone):
+    phone=phone.strip()
+    phone = "".join(phone.split())
+    if phone.startswith("+20"):
+        phone = "0" + phone[3:]
+    return phone
+
+def clean_email(email):
+    return email.strip()
+
+def validate_phone(phone):
+    reasons = []
+
+    if not phone.isdigit():
+        reasons.append("phone number contains non-digit characters")
+    if len(phone) != 11:
+        reasons.append("invalid phone number length")
+    if not phone.startswith(("010", "011", "012", "015")):
+        reasons.append("invalid phone number prefix")
+
+    return reasons
+
+def validate_email(email):
+    reasons = []
+
+    if email.count("@") != 1:
+        reasons.append("invalid email address")
+    if not email.endswith((".com", ".eg")):
+        reasons.append("invalid email extension")
+
+    return reasons
+
+def process_contacts():
+    valid_contacts = []
+    rejected_contacts = []
+    total = 0
+
+    with open("contacts_raw.txt", "r", encoding="utf-8") as file:
+        for line in file:
+            if not line.strip():
+                continue
+            total += 1
+            parts = line.strip().split(";")
+
+            if len(parts) != 3:
+                rejected_contacts.append(
+                    line.strip() + "Invalid record format"
+                )
+                continue
+            name, phone, email = parts
+
+            name = clean_name(name)
+            phone = clean_phone(phone)
+            email = clean_email(email)
+
+            reasons = []
+            reasons.extend(validate_phone(phone))
+            reasons.extend(validate_email(email))
+
+            if len(reasons) == 0:
+                valid_contacts.append(f"{name};{phone};{email}")
+            else:
+                rejected_contacts.append(f"{name};{phone};{email};{' | '.join(reasons)}")
+
+    with open("contacts_clean.txt", "w", encoding="utf-8") as file:
+        for contact in valid_contacts:
+            file.write(contact + "\n")
+
+    with open("rejected.txt", "w", encoding="utf-8") as file:
+        for contact in rejected_contacts:
+            file.write(contact + "\n")
+
+    valid_count = len(valid_contacts)
+    rejected_count = len(rejected_contacts)
+    print(f"Total: {total} | Valid: {valid_count} | Rejected: {rejected_count}")
+
+process_contacts()
